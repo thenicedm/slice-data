@@ -139,9 +139,9 @@ function draw(){
     const W=['Open – 4 PM','4 – 8 PM','8 PM – close'];
     const body=D.slices.map((s,si)=>{
       const lab=s==='Slice of the Month'&&D.current_special?`${esc(s)} (${esc(D.current_special)})`:esc(s);
-      return `<tr><th scope="row">${lab}</th>${[0,1,2].map(w=>{const avgS=per.reduce((a,p)=>a+p.reduce((b,d)=>b+d.v[si][w],0)/p.length,0)/per.length;const maxS=Math.max(...per.flat().map(d=>d.v[si][w]));return `<td>${up(avgS)}</td><td>${up(maxS)}</td>`}).join('')}</tr>`;
+      return `<tr><th scope="row">${lab}</th>${[0,1,2].map(w=>{const avgS=per.reduce((a,p)=>a+p.reduce((b,d)=>b+d.v[si][w],0)/p.length,0)/per.length;const maxS=Math.max(...per.flat().map(d=>d.v[si][w]));return `<td>${up(avgS)} avg / ${up(maxS)} max</td>`}).join('')}</tr>`;
     }).join('');
-    sh.innerHTML=`<h2>Slice pies: ${ds.length===7?'all days':ds.map(i=>WD[i]).join(', ')}</h2><p>Pies needed. Avg = average day, Max = busiest day. Sales ${fmt(D.start)} – ${fmt(D.end)}.</p><table><thead><tr><th rowspan="2">Slice pie</th>${W.map(w=>`<th colspan="2">${w}</th>`).join('')}</tr><tr>${W.map(()=>'<th>Avg</th><th>Max</th>').join('')}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(t=>`<td>${t[0]}</td><td>${t[1]}</td>`).join('')}</tr></tfoot></table>`;
+    sh.innerHTML=`<h2>Slice pies: ${ds.length===7?'all days':ds.map(i=>WD[i]).join(', ')}</h2><p>Pies needed. Avg = average day, max = busiest day. Sales ${fmt(D.start)} – ${fmt(D.end)}.</p><table><thead><tr><th>Slice pie</th>${W.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(t=>`<td>${t[0]} avg / ${t[1]} max</td>`).join('')}</tr></tfoot></table>`;
   }else sh.innerHTML='';
   document.getElementById('foot').innerHTML=per.length?`<tr><th scope="row" style="text-align:left">Total pies</th>${tot.map((t,w)=>`<td${w===1?' class="rc"':''}><span class="n">${t[0]}</span><span class="m">max <b>${t[1]}</b></span></td>`).join('')}</tr>`:'';
 }
