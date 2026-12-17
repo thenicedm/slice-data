@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lobo Prime slice pies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#22201e;--ink:#f4ede1;--mute:#c9bca8;--gold:#f1c44b;--tan:#e8caa6;--line:#4a4540;--panel:#2c2926}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Space Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px 56px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
+.top b{color:var(--gold);letter-spacing:.06em}
+.top span{color:var(--mute)}
+h1{font:400 clamp(40px,8vw,84px)/1 "Rubik Dirt","Space Mono",sans-serif;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.02em}
+.sub{color:var(--mute);margin:0;max-width:68ch}
+</style>
+<div class="wrap">
+<div class="top"><b>LOBO PRIME</b><span id="updated">Loading sales…</span></div>
+<h1 id="headline">Slice pies</h1>
+<p class="sub">Pick the days you want. Each cell shows pies for an <b style="color:var(--ink)">average</b> day and for the <b style="color:var(--gold)">busiest</b> day in the group.</p>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+button{font:700 14px "Space Mono",monospace;cursor:pointer}
+.pick button{min-height:44px;min-width:58px;padding:0 14px;border-radius:6px;border:2px solid var(--gold);background:transparent;color:var(--gold)}
+.pick button[aria-pressed=true]{background:var(--gold);color:#000}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pre button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--tan)}
+button:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+.note{color:var(--mute);font-size:13px;margin:0 0 14px}
+</style>
+<div class="pick" id="days" role="group" aria-label="Days of the week"></div>
+<div class="pre" role="group" aria-label="Quick picks">
+<button data-p="0,1,2,3,4,5,6">All days</button><button data-p="6,0,1,2,3">Sun–Thu</button><button data-p="4,5">Fri–Sat</button><button data-p="1,2,3">Tue–Thu</button>
+</div>
+<p class="note" id="basis"></p>
+
+<style>
+.tbl{border:2px solid var(--gold);border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+thead th{background:var(--panel);color:var(--tan);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+thead th.r{background:var(--gold);color:#000}
+tbody th{text-align:left;font-weight:700;font-size:15px}
+tbody th small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+td .n{font:700 30px/1 "Space Mono",monospace}
+td .m{font-size:14px;color:var(--mute);margin-left:8px}
+td .m b{color:var(--gold)}
+td .s{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+td .bar{height:5px;background:var(--line);border-radius:3px;margin-top:8px;position:relative}
+td .bar i{position:absolute;inset:0 auto 0 0;background:var(--tan);border-radius:3px}
+td.rc{background:rgba(241,196,75,.07)}
+tfoot th,tfoot td{background:var(--panel);border-bottom:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--mute);margin-top:12px}
+@media(max-width:640px){th,td{padding:9px 5px}td .n{font-size:23px}td .m{display:block;margin:3px 0 0;font-size:12px}td .s{display:none}tbody th{font-size:13px}thead th{font-size:11px}}
+</style>
+<div class="tbl"><table>
+<thead><tr><th scope="col" style="width:28%;text-align:left">Slice pie</th><th scope="col">Open – 4 PM</th><th scope="col" class="r">4 – 8 PM</th><th scope="col">8 PM – close</th></tr></thead>
+<tbody id="rows"></tbody>
+<tfoot id="foot"></tfoot>
+</table></div>
+<div class="key"><span>Big number = average day · max = busiest day</span><span>Pepperoni includes Borgata &amp; IYKYK · Cheese includes Burrata</span></div>
+
+<style>
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;color:var(--mute);font-size:13px}
+summary{cursor:pointer;color:var(--tan);font-weight:700;min-height:44px;display:flex;align-items:center}
+details p{max-width:78ch}
+</style>
+<details>
+<summary>How the numbers are worked out</summary>
+<p>Slices sold come from Toast, for the last 5 full weeks. For each slice and time window, each selected day of the week is averaged on its own, then those averages are averaged together (every weekday counts equally), divided by 6 and rounded up to whole pies. Max is the single busiest day for that slice and window among the selected days, divided by 6 and rounded up, so the max column can mix different dates. Totals add up the pies above them. Open – 4 PM runs to 3:59, 4 – 8 PM to 7:59. Slice of the Month combines whichever monthly slices ran. Tour Slices are left out. Closed days don't count.</p>
+</details>
+</div>
+
+<script>
+{
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return MO[m-1]+' '+d};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=x=>Math.ceil(x/6-1e-9);
+let D=null,sel=new Set([new Date().getDay()===0?6:new Date().getDay()-1]);
+try{const s=JSON.parse(localStorage.getItem('loboPieDays')||'null');if(Array.isArray(s)&&s.length)sel=new Set(s)}catch(e){}
+const daysEl=document.getElementById('days');
+daysEl.innerHTML=WD.map((w,i)=>`<button data-i="${i}" aria-pressed="false">${w}</button>`).join('');
+function draw(){
+  daysEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.i)));
+  try{localStorage.setItem('loboPieDays',JSON.stringify([...sel]))}catch(e){}
+  if(!D)return;
+  const ds=[...sel].sort((a,b)=>a-b);
+  document.getElementById('headline').textContent=!ds.length?'Slice pies':ds.length===7?'Slice pies · all days':'Slice pies · '+ds.map(i=>WD[i]).join(', ');
+  const per=ds.map(i=>D.days.filter(d=>d.wd===i)).filter(p=>p.length);
+  const n=per.reduce((a,p)=>a+p.length,0);
+  document.getElementById('basis').textContent=ds.length?`Based on ${n} days (${ds.map(i=>WD[i]+' ×'+D.days.filter(d=>d.wd===i).length).join(', ')}).`:'Pick at least one day.';
+  const tot=[[0,0],[0,0],[0,0]];
+  document.getElementById('rows').innerHTML=D.slices.map((s,si)=>{
+    const label=s==='Slice of the Month'&&D.current_special?`${esc(s)}<small>${esc(D.current_special)}</small>`:esc(s);
+    const cells=[0,1,2].map(w=>{
+      if(!per.length)return `<td${w===1?' class="rc"':''}></td>`;
+      const avgS=per.reduce((a,p)=>a+p.reduce((b,d)=>b+d.v[si][w],0)/p.length,0)/per.length;
+      const maxS=Math.max(...per.flat().map(d=>d.v[si][w]));
+      const a=up(avgS),m=up(maxS);tot[w][0]+=a;tot[w][1]+=m;
+      return `<td${w===1?' class="rc"':''}><span class="n">${a}</span><span class="m">max <b>${m}</b></span><span class="s">${Math.round(avgS)} avg · ${maxS} max slices</span><div class="bar"><i style="width:${m?Math.round(a/m*100):0}%"></i></div></td>`;
+    }).join('');
+    return `<tr><th scope="row">${label}</th>${cells}</tr>`;
+  }).join('');
+  document.getElementById('foot').innerHTML=per.length?`<tr><th scope="row" style="text-align:left">Total pies</th>${tot.map((t,w)=>`<td${w===1?' class="rc"':''}><span class="n">${t[0]}</span><span class="m">max <b>${t[1]}</b></span></td>`).join('')}</tr>`:'';
+}
+daysEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});
+document.querySelector('.pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=new Set(b.dataset.p.split(',').map(Number));draw()});
+draw();
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  D=j;
+  document.getElementById('updated').textContent=`Last 5 weeks: ${fmt(j.start)} – ${fmt(j.end)}`;
+  draw();
+}).catch(()=>{document.getElementById('updated').textContent='Could not load sales data. Refresh to try again.'});
+}
+</script>
+</body>
+</html>
