@@ -69,7 +69,7 @@ tfoot th,tfoot td{background:var(--panel);border-bottom:0}
 @media(max-width:640px){th,td{padding:9px 5px}td .n{font-size:23px}td .m{display:block;margin:3px 0 0;font-size:12px}td .s{display:none}tbody th{font-size:13px}thead th{font-size:11px}}
 </style>
 <div class="tbl"><table>
-<thead><tr><th scope="col" style="width:22%;text-align:left">Slice pie</th><th scope="col">Open – 4 PM</th><th scope="col" class="r">4 – 8 PM</th><th scope="col">8 PM – close</th><th scope="col" class="all">All day<br>11 – close</th></tr></thead>
+<thead><tr><th scope="col" style="width:22%;text-align:left">Slice pie</th><th scope="col">Open – 4 PM</th><th scope="col" class="r">4 – 8 PM</th><th scope="col">8 PM – close</th><th scope="col" class="all">11 PM – close</th></tr></thead>
 <tbody id="rows"></tbody>
 <tfoot id="foot"></tfoot>
 </table></div>
@@ -82,7 +82,7 @@ details p{max-width:78ch}
 </style>
 <details>
 <summary>How the numbers are worked out</summary>
-<p>Slices sold come from Toast, for the last 5 full weeks. For each slice and time window, each selected day of the week is averaged on its own, then those averages are averaged together (every weekday counts equally), divided by 6 and rounded up to whole pies. Max is the single busiest day for that slice and window among the selected days, divided by 6 and rounded up, so the max column can mix different dates. Totals add up the pies above them. All day covers open to close; it's worked out from each whole day's sales, so it can be a pie or two less than adding the three windows, and its max is the single busiest whole day. Open – 4 PM runs to 3:59, 4 – 8 PM to 7:59. Slice of the Month combines whichever monthly slices ran. Tour Slices are left out. Closed days don't count.</p>
+<p>Slices sold come from Toast, for the last 5 full weeks. For each slice and time window, each selected day of the week is averaged on its own, then those averages are averaged together (every weekday counts equally), divided by 6 and rounded up to whole pies. Max is the single busiest day for that slice and window among the selected days, divided by 6 and rounded up, so the max column can mix different dates. Totals add up the pies above them. 11 PM – close is the last part of the night and is already counted inside 8 PM – close, so it isn't added to the day; it shows how much to have on hand for the final stretch. Open – 4 PM runs to 3:59, 4 – 8 PM to 7:59. Slice of the Month combines whichever monthly slices ran. Tour Slices are left out. Closed days don't count.</p>
 </details>
 </div>
 
@@ -112,7 +112,7 @@ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return MO[m-1]+' '+d};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const up=x=>Math.ceil(x/6-1e-9);
-const val=(d,si,w)=>w<3?d.v[si][w]:d.v[si][0]+d.v[si][1]+d.v[si][2];  // w=3: whole day, open to close
+const val=(d,si,w)=>d.v[si][w]??0;  // w: 0 open-4 PM, 1 4-8 PM, 2 8 PM-close, 3 11 PM-close (part of 8 PM-close)
 let D=null,sel=new Set([new Date().getDay()===0?6:new Date().getDay()-1]);
 try{const s=JSON.parse(localStorage.getItem('loboPieDays')||'null');if(Array.isArray(s)&&s.length)sel=new Set(s)}catch(e){}
 const daysEl=document.getElementById('days');
@@ -140,7 +140,7 @@ function draw(){
   }).join('');
   const sh=document.getElementById('sheet');
   if(per.length){
-    const W=['Open – 4 PM','4 – 8 PM','8 PM – close','All day (11 – close)'];
+    const W=['Open – 4 PM','4 – 8 PM','8 PM – close','11 PM – close'];
     const body=D.slices.map((s,si)=>{
       const lab=s==='Slice of the Month'&&D.current_special?`${esc(s)} (${esc(D.current_special)})`:esc(s);
       return `<tr><th scope="row">${lab}</th>${[0,1,2,3].map(w=>{const avgS=per.reduce((a,p)=>a+p.reduce((b,d)=>b+val(d,si,w),0)/p.length,0)/per.length;const maxS=Math.max(...per.flat().map(d=>val(d,si,w)));return `<td>${up(avgS)} avg / ${up(maxS)} max</td>`}).join('')}</tr>`;
